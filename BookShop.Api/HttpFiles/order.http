@@ -1,5 +1,5 @@
 @base_address = http://localhost:5288/api/orders
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6ImpvaG5AZXhhbXBsZS5jb20iLCJqdGkiOiIwNDExNDI5NC05OWI3LTRiNWEtYmFjMC00NWE0NjliNWZhYTAiLCJyb2xlIjoiVXNlciIsIm5iZiI6MTc4ODQ5ODg5MywiZXhwIjoxNzg4NDk5NzkzLCJpYXQiOjE3ODg0OTg4OTMsImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcwODQiLCJhdWQiOiJodHRwczovL2xvY2FsaG9zdDo3MDg0In0.Bh6hqbrNvS11rCT84buLsGpFXb4V7gwUyiK1czCCU_o
+@accessToken = <paste-access-token-here>
 
 ### Create order
 POST {{base_address}}

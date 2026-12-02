@@ -10,13 +10,18 @@ public class TokenService(IConfiguration configuration)
 {
     private readonly IConfiguration _configuration = configuration;
 
+    private string GetJwtSecret() =>
+        _configuration["JWT:Secret"]
+        ?? throw new InvalidOperationException(
+            "JWT secret is not configured. Set the JWT__Secret environment variable or a user secret.");
+
     public string GenerateAccessToken(IEnumerable<Claim> claims)
     {
         var tokenHandler = new JwtSecurityTokenHandler();
 
         // Create a symmetric security key using the secret key from the configuration.
         var authSigningKey = new SymmetricSecurityKey
-        (Encoding.UTF8.GetBytes(_configuration["JWT:Secret"]));
+        (Encoding.UTF8.GetBytes(GetJwtSecret()));
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -45,7 +50,7 @@ public class TokenService(IConfiguration configuration)
             ValidateLifetime = false,
             ClockSkew = TimeSpan.Zero,
             IssuerSigningKey = new SymmetricSecurityKey
-        (Encoding.UTF8.GetBytes(_configuration["JWT:secret"]))
+        (Encoding.UTF8.GetBytes(GetJwtSecret()))
         };
 
         var tokenHandler = new JwtSecurityTokenHandler();

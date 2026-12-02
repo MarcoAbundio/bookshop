@@ -11,7 +11,7 @@ A modern ASP.NET Core Web API paired with a fast React single-page application, 
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![EF Core](https://img.shields.io/badge/EF_Core-10-512BD4?style=flat-square)](https://learn.microsoft.com/ef/core/)
-[![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat-square&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat-square)](#contributing)
 
 </div>
@@ -73,7 +73,7 @@ The backend demonstrates a production-minded architecture: JWT authentication wi
 | Layer | Technology |
 |---|---|
 | **API** | ASP.NET Core 10, C# |
-| **Data access** | Entity Framework Core 10, SQLite |
+| **Data access** | Entity Framework Core 10, PostgreSQL (Npgsql) |
 | **Identity** | ASP.NET Core Identity + JWT Bearer |
 | **Validation & errors** | Data annotations, custom exceptions, `ProblemDetails` |
 | **UI** | React 19, TypeScript, Vite 8 |
@@ -95,9 +95,9 @@ The backend demonstrates a production-minded architecture: JWT authentication wi
 │  TanStack Query          │  HttpOnly auth cookies  │   EF Core + Identity      │
 └──────────────────────────┘                         └─────────────┬─────────────┘
                                                                    │
-                                                             ┌─────▼─────┐
-                                                             │  SQLite   │
-                                                             └───────────┘
+                                                             ┌───────────────────────┐
+                                                             │  PostgreSQL (Neon)    │
+                                                             └───────────────────────┘
 ```
 
 The client talks to the API through a single `apiFetch` wrapper (`src/lib/apiClient.ts`) that:
@@ -166,7 +166,7 @@ BookShop/
 | [Node.js](https://nodejs.org/) | 20 or later (LTS recommended) |
 | npm | Bundled with Node.js |
 
-No database server is required — the app uses a local **SQLite** file that is created automatically on first run.
+The API requires a PostgreSQL database and a JWT signing secret. Both are read from configuration/environment variables and are **not** committed to the repository. For local development, the easiest option is `dotnet user-secrets` (see [Configuration](#configuration)).
 
 ### 1. Clone the repository
 
@@ -175,7 +175,20 @@ git clone <repository-url> BookShop
 cd BookShop
 ```
 
-### 2. Run the API
+### 2. Configure local secrets
+
+Secrets are read from configuration and are never committed. For local development, set them with [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets):
+
+```bash
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=<host>;Port=5432;Database=<db>;Username=<user>;Password=<password>;SSL Mode=Require" --project BookShop.Api
+dotnet user-secrets set "JWT:Secret" "$(openssl rand -base64 48)" --project BookShop.Api
+dotnet user-secrets set "Seed:AdminEmail" "admin@example.com" --project BookShop.Api
+dotnet user-secrets set "Seed:AdminPassword" "<strong-admin-password>" --project BookShop.Api
+```
+
+Alternatively, export the equivalent environment variables (`ConnectionStrings__DefaultConnection`, `JWT__Secret`, `Seed__AdminPassword`, …). See [Configuration](#configuration) and `BookShop.Api/.env.example`.
+
+### 3. Run the API
 
 ```bash
 dotnet restore
@@ -185,8 +198,8 @@ dotnet run --project BookShop.Api --launch-profile https
 On startup the API will:
 
 - Apply any pending EF Core migrations,
-- Create `Bookshop.db` if it does not exist,
-- Seed roles, the admin account, and a small demo catalog.
+- Create the PostgreSQL schema if it does not exist,
+- Seed the demo catalog and, when `Seed__AdminPassword` is configured, the admin role and account.
 
 The API is available at:
 
@@ -203,7 +216,7 @@ The API is available at:
 
 An OpenAPI document is generated in development by `Microsoft.AspNetCore.OpenApi` (default: `/openapi/v1.json`).
 
-### 3. Run the client
+### 4. Run the client
 
 In a second terminal:
 
@@ -212,7 +225,11 @@ cd BookShop.Client
 npm install
 ```
 
-Create a `.env` file pointing at the API:
+Create a local `.env` from the tracked template and point it at the API:
+
+```bash
+cp BookShop.Client/.env.example BookShop.Client/.env
+```
 
 ```dotenv
 # BookShop.Client/.env
@@ -220,7 +237,7 @@ VITE_API_BASE_URL=https://localhost:7084
 ```
 
 > If you prefer the HTTP-only profile, use `http://localhost:5288` instead.
-> This file is ignored by Git — never commit environment-specific secrets.
+> `.env` is ignored by Git — never commit environment-specific secrets.
 
 Start the dev server:
 
@@ -230,43 +247,72 @@ npm run dev
 
 The storefront is now available at **http://localhost:5173**.
 
-### 4. Sign in
+### 5. Sign in
 
-A seeded administrator is created **only if the database has no users**:
+An administrator is seeded **only when `Seed__AdminPassword` is configured** and the database has no users. The email defaults to `admin@example.com` and can be changed with `Seed__AdminEmail`.
 
-| Field | Value |
-|---|---|
-| Email | `admin@example.com` |
-| Password | `Admin@123` |
+```bash
+dotnet user-secrets set "Seed:AdminEmail" "admin@example.com" --project BookShop.Api
+dotnet user-secrets set "Seed:AdminPassword" "<strong-admin-password>" --project BookShop.Api
+```
 
-> ⚠️ Change these credentials immediately in any environment beyond local development.
-
-New customers can sign up from `/signup`, while the seeded administrator can reach the back office at **http://localhost:5173/admin**.
+Use the email and password you configured to sign in. New customers can sign up from `/signup`, while the administrator can reach the back office at **http://localhost:5173/admin**.
 
 ---
 
 ## Configuration
 
-### API — `BookShop.Api/appsettings.json`
+### API — configuration
+
+Non-secret defaults live in `BookShop.Api/appsettings.json`. Secrets and environment-specific values must be supplied with environment variables or [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets).
 
 | Key | Default | Description |
 |---|---|---|
-| `JWT:Secret` | Development-only value | Symmetric signing key for JWTs |
+| `ConnectionStrings:DefaultConnection` | — (required) | PostgreSQL connection used by EF Core |
+| `JWT:Secret` | — (required) | Symmetric signing key for JWTs |
 | `JWT:ValidIssuer` | `https://localhost:7084` | Expected token issuer |
 | `JWT:ValidAudience` | `https://localhost:7084` | Expected token audience |
 | `JWT:AccessTokenExpiryMinutes` | `15` | Access token lifetime |
 | `JWT:RefreshTokenExpiryMinutes` | `10080` | Refresh token lifetime (7 days) |
+| `Cors:AllowedOrigins` | `["http://localhost:5173"]` | Origins allowed to call the API with credentials |
+| `Seed:AdminEmail` | `admin@example.com` | Email of the seeded administrator |
+| `Seed:AdminPassword` | — (optional) | When set, the administrator is seeded if no users exist |
 
-Additional settings are currently defined in code:
+### Environment variables
 
-- **Database** — `Data Source=Bookshop.db` (see `Program.cs`)
-- **CORS** — allows `http://localhost:5173` with credentials
+ASP.NET Core maps `:` to `__` in environment variables. The values below override `appsettings.json` and are the recommended way to configure deployments:
 
-For production, override secrets with environment variables or [user secrets](https://learn.microsoft.com/aspnet/core/security/app-secrets) instead of committing them:
+| Variable | Description |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | PostgreSQL/Neon connection string |
+| `JWT__Secret` | JWT signing secret (generate with `openssl rand -base64 48`) |
+| `JWT__ValidIssuer` / `JWT__ValidAudience` | Public API URL used in tokens |
+| `Cors__AllowedOrigins__0` | First allowed origin (increment the index for more) |
+| `Seed__AdminEmail` | Administrator email |
+| `Seed__AdminPassword` | Administrator password; omit to skip admin seeding |
+| `ASPNETCORE_ENVIRONMENT` | `Development`, `Staging`, `Production`, … |
+
+For local development, use user secrets:
 
 ```bash
-dotnet user-secrets --project BookShop.Api set "JWT:Secret" "<strong-random-secret>"
+dotnet user-secrets --project BookShop.Api set "ConnectionStrings:DefaultConnection" "Host=<host>;Database=<db>;Username=<user>;Password=<password>;SSL Mode=Require"
+dotnet user-secrets --project BookShop.Api set "JWT:Secret" "$(openssl rand -base64 48)"
+dotnet user-secrets --project BookShop.Api set "Seed:AdminPassword" "<strong-admin-password>"
 ```
+
+For production, export the same values as environment variables:
+
+```bash
+export ConnectionStrings__DefaultConnection="Host=<host>;Database=<db>;Username=<user>;Password=<password>;SSL Mode=Require"
+export JWT__Secret="<strong-random-secret>"
+export Seed__AdminEmail="admin@example.com"
+export Seed__AdminPassword="<strong-admin-password>"
+export Cors__AllowedOrigins__0="https://your-frontend.example.com"
+```
+
+`BookShop.Api/.env.example` documents the complete set of variables. It is a template only: ASP.NET Core does not load `.env` files automatically.
+
+> **Never commit secrets.** `.env`, user secrets, and `appsettings.*.local.json` are ignored by Git. Use environment variables in CI/CD and rotate any secret that was ever committed.
 
 ### Client — `BookShop.Client/.env`
 
@@ -351,10 +397,10 @@ Query parameters:
 ### Example: log in and call a protected endpoint
 
 ```bash
-# Store the auth cookies in a jar
+# ADMIN_EMAIL / ADMIN_PASSWORD are the values you configured for seeding
 curl -c cookies.txt -X POST http://localhost:5288/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin@example.com","password":"Admin@123"}'
+  -d "{\"username\":\"$ADMIN_EMAIL\",\"password\":\"$ADMIN_PASSWORD\"}"
 
 # Reuse them
 curl -b cookies.txt http://localhost:5288/api/auth/me
@@ -418,10 +464,13 @@ Key behaviors:
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Browser blocks auth cookies | API served over HTTPS but client/API origins mismatched | Use the `https` profile and trust the dev certificate |
-| `CORS` error in the console | Client is not running on `http://localhost:5173` | Use the default Vite port or update the CORS policy in `Program.cs` |
+| `CORS` error in the console | Client origin is not in the allowed list | Add it to `Cors:AllowedOrigins` (env var `Cors__AllowedOrigins__0`) |
 | `401` on every request | Missing/expired session | Log in again at `/login`; the client refreshes tokens automatically when possible |
-| Empty catalog | Database created before seed data existed | Delete `Bookshop.db` and restart the API |
-| `dotnet ef` not found | EF tooling not installed | `dotnet tool install --global dotnet-ef` |
+| Empty catalog | Database was migrated without seed data | Run `dotnet ef database update --project BookShop.Api` or restart the API |
+| Admin not seeded | `Seed__AdminPassword` is not configured | Set `Seed__AdminPassword` and restart against a database with no users |
+| `JWT secret is not configured` | `JWT__Secret` is missing | Set `JWT__Secret` or a user secret |
+| `dotnet ef` not found | EF tooling not installed | `dotnet tool restore` (the repo includes a local tool manifest) |
+| Cannot connect to PostgreSQL | Wrong connection string, SSL mode, or Neon project paused | Check `ConnectionStrings__DefaultConnection` / the local user secret; Neon wakes automatically on the next request |
 
 ---
 
@@ -445,7 +494,7 @@ Contributions are welcome. To keep the codebase consistent:
 3. Run `npm run lint`, `npm run typecheck`, and `dotnet build` before committing.
 4. Use clear commit messages and open a pull request describing the change and its motivation.
 
-Please avoid committing local databases (`Bookshop.db*`), `.env` files, or build artifacts.
+Please avoid committing local database files, `.env` files, connection strings, or build artifacts.
 
 ---
 

@@ -5,6 +5,12 @@
 
 # dotenv files
 .env
+.env.local
+.env.*.local
+
+# Local configuration overrides
+appsettings.Local.json
+appsettings.*.local.json
 
 # User-specific files
 *.rsuser

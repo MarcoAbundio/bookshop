@@ -46,8 +46,8 @@ public class BooksController(AppDbContext context, SortHelper<Book> sortHelper) 
         {
             var term = queryParameters.SearchTerm;
             booksQuery = booksQuery.Where(a =>
-                a.Title.StartsWith(term) ||
-                a.BookAuthors.Any(ba => ba.Author!.Name.Contains(term)));
+                EF.Functions.ILike(a.Title, term + "%") ||
+                a.BookAuthors.Any(ba => EF.Functions.ILike(ba.Author!.Name, "%" + term + "%")));
         }
 
         if (genreIds.Length != 0)
@@ -103,8 +103,8 @@ public class BooksController(AppDbContext context, SortHelper<Book> sortHelper) 
         // Case: Create a new publisher
         if (!string.IsNullOrWhiteSpace(createBookDto.NewPublisherName))
         {
-            // check publisher's existence
-            var existingPublisher = await context.Publishers.SingleOrDefaultAsync(x => EF.Functions.Like(x.Name, createBookDto.NewPublisherName));
+            // check publisher's existence (Publisher.Name is citext, so equality is case-insensitive)
+            var existingPublisher = await context.Publishers.SingleOrDefaultAsync(x => x.Name == createBookDto.NewPublisherName);
 
             // Create publisher if not present
             if (existingPublisher is null)

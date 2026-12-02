@@ -11,7 +11,7 @@ public class GenreConfiguration : IEntityTypeConfiguration<Genre>
         builder.Property(g => g.Name)
         .IsRequired()
         .HasMaxLength(100)
-        .UseCollation(DbCollations.CaseInsensitive);
+        .HasColumnType("citext");
 
         builder.HasIndex(g => g.Name, "IX_GenreName")
         .IsUnique()

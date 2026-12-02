@@ -1,5 +1,5 @@
 @base_address = http://localhost:5288/api/admin/orders
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6ImFkbWluQGV4YW1wbGUuY29tIiwianRpIjoiODNhZGFlOTgtNTQ2Mi00MjhmLTliMGUtODlkNGIxMzRjZTMzIiwicm9sZSI6IkFkbWluIiwibmJmIjoxNzkxNDQ4NTcxLCJleHAiOjE3OTE0NDk0NzEsImlhdCI6MTc5MTQ0ODU3MSwiaXNzIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzA4NCIsImF1ZCI6Imh0dHBzOi8vbG9jYWxob3N0OjcwODQifQ.mJO75B8rgVLQqyFvxCdDPROv4DhEoTLiDH9aOUeXne8
+@accessToken = <paste-access-token-here>
 
 ###
 GET {{base_address}}

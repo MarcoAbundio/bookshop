@@ -11,7 +11,7 @@ public class PublisherConfiguration : IEntityTypeConfiguration<Publisher>
         builder.Property(p => p.Name)
         .IsRequired()
         .HasMaxLength(200)
-        .UseCollation(DbCollations.CaseInsensitive);
+        .HasColumnType("citext");
 
         builder.HasIndex(p => p.Name)
         .IsUnique()

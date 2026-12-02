@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace BookShop.Api.Controllers;
 
@@ -95,7 +96,12 @@ public class OrdersController(AppDbContext context, UserManager<ApplicationUser>
             await tran.RollbackAsync();
             throw new BadRequestException("Your cart was already checked out.");
         }
-        catch (Microsoft.Data.Sqlite.SqliteException ex) when (ex.SqliteErrorCode == 5) // SQLITE_BUSY
+        catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.SerializationFailure or PostgresErrorCodes.DeadlockDetected })
+        {
+            await tran.RollbackAsync();
+            throw new BadRequestException("System busy, please retry.");
+        }
+        catch (NpgsqlException ex) when (ex.IsTransient)
         {
             await tran.RollbackAsync();
             throw new BadRequestException("System busy, please retry.");

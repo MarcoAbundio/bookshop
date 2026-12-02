@@ -1,5 +1,5 @@
 @base_address = http://localhost:5288/api/auth
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6ImpvaG5AZXhhbXBsZS5jb20iLCJqdGkiOiI1MDJjYzMzMC1jNmZjLTRiMjctYjYyMS03NTJjZDZkODFiMmYiLCJyb2xlIjoiVXNlciIsIm5iZiI6MTc4ODQzMTk0OSwiZXhwIjoxNzg4NDMyODQ5LCJpYXQiOjE3ODg0MzE5NDksImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcwODQiLCJhdWQiOiJodHRwczovL2xvY2FsaG9zdDo3MDg0In0.RpnL3N4ZUm5oHBs2EYmAVdm0g-l3oYXY-ESWEgbW9eU
+@accessToken = <paste-access-token-here>
 
 POST {{base_address}}/signup
 Content-Type: application/json
@@ -7,7 +7,7 @@ Content-Type: application/json
 {
   "name":"John Doe",
   "email": "john@example.com",
-  "password": "John@123"
+  "password": "<user-password>"
 }
 ### user login
 POST {{base_address}}/login
@@ -15,7 +15,7 @@ Content-Type: application/json
 
 {
   "username":"admin@example.com",
-  "password": "Admin@123"
+  "password": "<admin-password>"
 }
 
 ### admin login
@@ -24,7 +24,7 @@ Content-Type: application/json
 
 {
   "username":"admin@example.com",
-  "password": "Admin@123"
+  "password": "<admin-password>"
 }
 
 ###
@@ -32,8 +32,8 @@ POST {{base_address}}/refresh
 Content-Type: application/json
 
 {
-    "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6Im1hbmlzaHJhd2F0QGV4YW1wbGUuY29tIiwianRpIjoiODFmNGNiMTQtNzczNi00Y2FmLTgwMTItMjViN2M4NTY5ZTI0Iiwicm9sZSI6IlVzZXIiLCJuYmYiOjE3ODc1NTY2MTgsImV4cCI6MTc4NzU1NjY3OCwiaWF0IjoxNzg3NTU2NjE4LCJpc3MiOiJodHRwczovL2xvY2FsaG9zdDo3MDg0IiwiYXVkIjoiaHR0cHM6Ly9sb2NhbGhvc3Q6NzA4NCJ9.BxBQqfnPSLDbDK6LxUBAZzeRlYq7q6rysZaeCTp7u4U",
-  "refreshToken": "eafb5da25f304e92944ede20b173c884"
+    "accessToken": "<paste-access-token-here>",
+  "refreshToken": "<paste-refresh-token-here>"
 }
 
 ### logout

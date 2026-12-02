@@ -10,7 +10,7 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
     {
         builder.Property(o => o.TotalAmount).HasPrecision(10, 2);
         builder.Property(o => o.OrderNumber)
-    .UseCollation("NOCASE");
+    .HasColumnType("citext");
 
         builder.HasIndex(o => o.OrderNumber)
                .IsUnique();

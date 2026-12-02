@@ -1,5 +1,5 @@
 @base_url = http://localhost:5288/api/cart
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6ImpvaG5AZXhhbXBsZS5jb20iLCJqdGkiOiI0NGYyNjVhMS1jYjNjLTRkYzktOGI2NC1kMTliMjI2MjNkYzciLCJyb2xlIjoiVXNlciIsIm5iZiI6MTc4OTEzMDQ4MCwiZXhwIjoxNzg5MTMxMzgwLCJpYXQiOjE3ODkxMzA0ODAsImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcwODQiLCJhdWQiOiJodHRwczovL2xvY2FsaG9zdDo3MDg0In0.4pt1CHRvkzoqaoW7PFBq2VI9K1reGHLp8zQqNdPbZX8
+@accessToken = <paste-access-token-here>
 
 ### userCart 
 GET {{base_url}}

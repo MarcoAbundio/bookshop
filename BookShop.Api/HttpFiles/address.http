@@ -1,5 +1,5 @@
 @base_address = http://localhost:5288/api/addresses
-@accessToken = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1bmlxdWVfbmFtZSI6ImpvaG5AZXhhbXBsZS5jb20iLCJqdGkiOiI1MDJjYzMzMC1jNmZjLTRiMjctYjYyMS03NTJjZDZkODFiMmYiLCJyb2xlIjoiVXNlciIsIm5iZiI6MTc4ODQzMTk0OSwiZXhwIjoxNzg4NDMyODQ5LCJpYXQiOjE3ODg0MzE5NDksImlzcyI6Imh0dHBzOi8vbG9jYWxob3N0OjcwODQiLCJhdWQiOiJodHRwczovL2xvY2FsaG9zdDo3MDg0In0.RpnL3N4ZUm5oHBs2EYmAVdm0g-l3oYXY-ESWEgbW9eU
+@accessToken = <paste-access-token-here>
 
 GET {{base_address}}
 Authorization: Bearer {{accessToken}}

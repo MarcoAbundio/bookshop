@@ -58,6 +58,9 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<BookAuthor>().HasQueryFilter(k => k.Deleted == null);
         builder.Entity<BookGenre>().HasQueryFilter(k => k.Deleted == null);
 
+        // Required for the case-insensitive text columns (Genre/Publisher names and Order numbers).
+        builder.HasPostgresExtension("citext");
+
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
 
         // seeding data
